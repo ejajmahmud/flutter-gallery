@@ -1,0 +1,33 @@
+
+stages:
+  - test
+  - package
+
+variables:
+  LC_ALL: "en_US.UTF-8"
+  LANG: "en_US.UTF-8"
+
+.android_docker_image:
+  image: cirrusci/flutter:3.1.0
+  tags:
+    - docker
+
+test:
+  extends: .android_docker_image
+  stage: test
+  script:
+    - flutter test --coverage
+    - genhtml coverage/lcov.info --output=coverage
+  artifacts:
+    paths:
+      - coverage/
+    expire_in: 5 days
+
+build_android:
+  stage: package
+  extends: .android_docker_image
+  script: flutter build apk --release --build-number=$CI_PIPELINE_ID
+  artifacts:
+    paths:
+      - build/app/outputs/apk/release/app-release.apk
+    expire_in: 1 day
